@@ -32,3 +32,7 @@ fingpt-131m/
 # HuggingFace Arrow dataset cache — published to HF Hub instead
 **/hf_dataset/train/data-*.arrow
 **/hf_dataset/validation/data-*.arrow
+
+# Data and Models
+data/
+model/
