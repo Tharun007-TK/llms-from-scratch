@@ -5,10 +5,17 @@ from configuration_fingpt import FinGPTConfig
 from modeling_fingpt import FinGPTForCausalLM
 from transformers import AutoTokenizer
 
+import argparse
+
 # Paths relative to this script's location
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_BEST_PT  = os.path.join(_HERE, "..", "..", "..", "05_training", "01_main-chapter-code", "best.pt")
-_MODEL_OUT = os.path.join(_HERE, "fingpt-131m")
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--ckpt", default=os.path.join(_HERE, "..", "..", "05_training", "01_main-chapter-code", "best.pt"),
+                 help="v2 runs: point this at <ckpt-dir>/final.pt from train_2stage.py")
+_ap.add_argument("--out", default=os.path.join(_HERE, "fingpt-131m"))
+_cli = _ap.parse_args()
+_BEST_PT = _cli.ckpt
+_MODEL_OUT = _cli.out
 
 print("1. Creating FinGPTConfig...")
 config = FinGPTConfig(
@@ -25,7 +32,7 @@ config = FinGPTConfig(
 os.makedirs(_MODEL_OUT, exist_ok=True)
 config.save_pretrained(_MODEL_OUT)
 
-print("2. Loading state_dict from best.pt...")
+print(f"2. Loading state_dict from {_BEST_PT} ...")
 ckpt = torch.load(_BEST_PT, map_location="cpu", weights_only=False)
 model_state_dict = ckpt.get("model_state_dict", ckpt)
 
@@ -81,12 +88,10 @@ trained from scratch on a GST/tax regulatory corpus.
 
 ## Training
 
-Best checkpoint:
-- Step: 11,250
-- Validation loss: 2.7641
-
-The model was trained from scratch; it is not fine-tuned
-from GPT-2.
+Trained from scratch (not fine-tuned from GPT-2) in two stages with
+`train_2stage.py`: general English pretraining on FineWeb-Edu with a small
+GST share, then an annealing stage where the learning rate decays and the
+GST share rises to ~20%. GST text is seen at most ~4 times.
 
 ## Intended use
 
