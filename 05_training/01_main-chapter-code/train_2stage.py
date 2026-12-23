@@ -32,7 +32,11 @@ import sys
 import time
 
 import numpy as np
-import torch
+
+# Must be set before torch is imported: lets the CUDA caching allocator grow segments
+# instead of fragmenting (fewer spurious OOMs at large micro-batches).
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+import torch  # noqa: E402
 
 # ----------------------------------------------------------------------------- args
 p = argparse.ArgumentParser()
@@ -193,7 +197,9 @@ model = GPTModel(cfg).to(device)
 print(f"params: {model.num_params()/1e6:.1f}M | device: {device}"
       + (f" ({torch.cuda.get_device_name()})" if device == "cuda" else ""))
 
-use_bf16 = device == "cuda" and torch.cuda.is_bf16_supported()
+# bf16 only on Ampere or newer (A100, A10G, L4, L40S, H100: capability >= 8). Older GPUs such as
+# the T4 (7.5) may report bf16 as "supported" through emulation, which is slow: use fp16 there.
+use_bf16 = device == "cuda" and torch.cuda.get_device_capability()[0] >= 8
 amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
 use_amp = device == "cuda"
 scaler = torch.amp.GradScaler("cuda", enabled=use_amp and not use_bf16)   # fp16 (T4) only
