@@ -21,6 +21,9 @@ v1 (`train_colab.ipynb`) produced gibberish. Not an export problem (that was fix
 - `05_training/01_main-chapter-code/train_colab_v2.ipynb` — runs the whole pipeline on Colab with
   everything stored on Google Drive; picks micro-batch from the GPU.
 - `CHANGES.md` (this file).
+- `05_training/01_main-chapter-code/train_aws.ipynb` — runs the pipeline on AWS EC2 g6e.xlarge (L40S) in the
+  background with `nohup`, with optional S3 backup and auto-stop after a successful run; `train_2stage.py` now picks
+  bf16 only on compute capability ≥ 8 and sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
 
 ## Changed
 - `prepare_fineweb.py` — `--out-dir`, `--target-tokens` (default now 1.7B, enough for v2 without

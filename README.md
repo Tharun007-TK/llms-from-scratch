@@ -141,6 +141,23 @@ designed around one account plus resume, not account rotation.
 
 ---
 
+## Training on AWS
+
+`05_training/01_main-chapter-code/train_aws.ipynb` runs the same `train_2stage.py` pipeline on an EC2
+**g6e.xlarge** (1× L40S 48 GB) with the AWS Deep Learning AMI (PyTorch, Ubuntu), opened in Jupyter over an SSH tunnel:
+`ssh -i key.pem -L 8888:localhost:8888 ubuntu@<ip>`.
+
+- Data and checkpoints live on EBS (`/home/ubuntu/taxgpt/data`, `/home/ubuntu/taxgpt/checkpoints`); the data is copied
+  to the instance's NVMe disk (`/opt/dlami/nvme`) for training when it's available.
+- The full run starts in the background with `nohup` (log: `checkpoints/train.log`), so it keeps going if the browser,
+  tunnel or kernel dies. After a reconnect, run the notebook's Setup and Monitoring cells.
+- Optional S3 backup (`S3_URI`, using the instance's IAM role, no access keys): `aws s3 sync` every 30 min and at the end,
+  plus a restore cell for a fresh instance.
+- `AUTO_SHUTDOWN = True` stops (not terminates) the instance after a successful run, never after a crash.
+  Otherwise, stop the instance yourself when you're done.
+
+---
+
 ## Data
 
 Raw PDFs and processed JSONL files are **not tracked** in this repo (see `.gitignore`) —
